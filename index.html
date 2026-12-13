@@ -5,162 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WikiPath — Поиск пути в Википедии</title>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    body {
-      background: #f4f6f9;
-      color: #1f2937;
-      margin: 0;
-      padding: 40px 20px;
-      display: flex;
-      justify-content: center;
-    }
-    .container {
-      width: 100%;
-      max-width: 640px;
-      background: #ffffff;
-      padding: 32px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-    }
-    h1 {
-      margin-top: 0;
-      font-size: 24px;
-      text-align: center;
-    }
-    p.subtitle {
-      text-align: center;
-      color: #6b7280;
-      font-size: 14px;
-      margin-bottom: 24px;
-    }
-    .input-group {
-      margin-bottom: 16px;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #374151;
-    }
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    input:focus {
-      border-color: #2563eb;
-    }
-    .buttons {
-      display: flex;
-      gap: 10px;
-      margin-top: 20px;
-    }
-    button {
-      flex: 1;
-      padding: 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    #searchBtn {
-      background: #2563eb;
-      color: white;
-    }
-    #searchBtn:hover {
-      background: #1d4ed8;
-    }
-    #searchBtn:disabled {
-      background: #93c5fd;
-      cursor: not-allowed;
-    }
-    #stopBtn {
-      background: #ef4444;
-      color: white;
-      display: none;
-      flex: 0.4;
-    }
-    #stopBtn:hover {
-      background: #dc2626;
-    }
-    #status {
-      margin-top: 20px;
-      padding: 12px;
-      border-radius: 8px;
-      background: #eff6ff;
-      color: #1e40af;
-      font-size: 14px;
-      display: none;
-      text-align: center;
-    }
-    #status.error {
-      background: #fef2f2;
-      color: #991b1b;
-    }
-    #result {
-      margin-top: 24px;
-    }
-    .summary {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      text-align: center;
-      color: #059669;
-    }
-    .step-card {
-      display: block;
-      padding: 14px 16px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      text-decoration: none;
-      color: #111827;
-      font-weight: 500;
-      transition: transform 0.1s, border-color 0.2s;
-    }
-    .step-card:hover {
-      border-color: #2563eb;
-      transform: translateY(-1px);
-    }
-    .arrow {
-      text-align: center;
-      color: #9ca3af;
-      font-size: 18px;
-      margin: 6px 0;
-    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f4f6f9; color: #1f2937; margin: 0; padding: 40px 20px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 640px; background: #fff; padding: 32px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+    h1 { margin-top: 0; font-size: 24px; text-align: center; }
+    p.subtitle { text-align: center; color: #6b7280; font-size: 14px; margin-bottom: 24px; }
+    .input-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    input { width: 100%; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 15px; outline: none; }
+    input:focus { border-color: #2563eb; }
+    .buttons { display: flex; gap: 10px; margin-top: 20px; }
+    button { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    #searchBtn { background: #2563eb; color: #fff; }
+    #searchBtn:disabled { background: #93c5fd; cursor: not-allowed; }
+    #stopBtn { background: #ef4444; color: #fff; display: none; flex: 0.4; }
+    #status { margin-top: 20px; padding: 12px; border-radius: 8px; background: #eff6ff; color: #1e40af; font-size: 14px; display: none; text-align: center; }
+    #status.error { background: #fef2f2; color: #991b1b; }
+    #result { margin-top: 24px; }
+    .summary { font-size: 18px; font-weight: 700; margin-bottom: 16px; text-align: center; color: #059669; }
+    .step-card { display: block; padding: 14px 16px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; text-decoration: none; color: #111827; font-weight: 500; }
+    .step-card:hover { border-color: #2563eb; }
+    .arrow { text-align: center; color: #9ca3af; font-size: 18px; margin: 6px 0; }
   </style>
 </head>
 <body>
-
 <div class="container">
   <h1>🔗 WikiPath</h1>
   <p class="subtitle">Вставь две ссылки на статьи из одной Википедии, чтобы найти кратчайший путь между ними</p>
-
   <div class="input-group">
     <label for="startUrl">Откуда (Ссылка 1)</label>
-    <input type="url" id="startUrl" placeholder="https://wikipedia.org" required>
+    <input type="text" id="startUrl" placeholder="https://wikipedia.org">
   </div>
-
   <div class="input-group">
     <label for="endUrl">Куда (Ссылка 2)</label>
-    <input type="url" id="endUrl" placeholder="https://wikipedia.org" required>
+    <input type="text" id="endUrl" placeholder="https://wikipedia.org">
   </div>
-
   <div class="buttons">
-    <button id="searchBtn">Найти</button>
-    <button id="stopBtn">Стоп</button>
+    <button id="searchBtn" type="button">Найти</button>
+    <button id="stopBtn" type="button">Стоп</button>
   </div>
-
   <div id="status"></div>
   <div id="result"></div>
 </div>
@@ -172,164 +55,171 @@
   const stopBtn = document.getElementById('stopBtn');
   const statusBox = document.getElementById('status');
   const resultBox = document.getElementById('result');
-
   let abortController = null;
 
-  // Разбираем ссылку на язык (например, ru) и название статьи
   function parseWikiUrl(rawUrl) {
     try {
-      const url = new URL(rawUrl.trim());
+      const cleaned = rawUrl.trim();
+      const url = new URL(cleaned.startsWith('http') ? cleaned : 'https://' + cleaned);
       const hostParts = url.hostname.split('.');
-      if (!url.hostname.includes('wikipedia.org') || hostParts.length < 3) {
-        return null;
-      }
+      if (!url.hostname.includes('wikipedia.org') || hostParts.length < 3) return null;
       const lang = hostParts[0];
       const pathMatch = url.pathname.match(/\/wiki\/(.+)/);
       if (!pathMatch) return null;
-
-      const title = decodeURIComponent(pathMatch[1]).replace(/_/g, ' ');
-      return { lang, title };
-    } catch {
+      return { lang, title: decodeURIComponent(pathMatch[1]).replace(/_/g, ' ') };
+    } catch (e) {
       return null;
     }
   }
 
-  function showStatus(text, isError = false) {
+  function showStatus(text, isError) {
     statusBox.style.display = 'block';
     statusBox.className = isError ? 'error' : '';
     statusBox.textContent = text;
   }
 
-  // Получаем точное каноническое название статьи (на случай редиректов)
   async function resolveTitle(lang, title, signal) {
-    const endpoint = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&redirects=1&format=json&origin=*`;
-    const res = await fetch(endpoint, { signal });
+    const res = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&redirects=1&format=json&origin=*`, { signal });
     const data = await res.json();
     const pages = data.query.pages;
-    const pageId = Object.keys(pages)[0];
-    if (pageId === '-1') return null;
-    return pages[pageId].title;
+    const id = Object.keys(pages)[0];
+    return id === '-1' ? null : pages[id].title;
   }
 
-  // Получаем исходящие ссылки со страницы
-  async function getOutgoingLinks(lang, title, signal) {
-    let links = [];
-    let plcontinue = '';
-    do {
-      const url = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=links&plnamespace=0&pllimit=max&format=json&origin=*${plcontinue ? '&plcontinue=' + encodeURIComponent(plcontinue) : ''}`;
-      const res = await fetch(url, { signal });
-      const data = await res.json();
-      const pages = data.query.pages;
-      for (const id in pages) {
-        if (pages[id].links) {
-          links.push(...pages[id].links.map(l => l.title));
+  async function getOutgoingBatch(lang, titles, signal) {
+    const map = new Map();
+    for (let i = 0; i < titles.length; i += 20) {
+      const chunk = titles.slice(i, i + 20);
+      let cont = '';
+      do {
+        const url = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(chunk.join('|'))}&prop=links&plnamespace=0&pllimit=max&format=json&origin=*${cont ? '&plcontinue=' + encodeURIComponent(cont) : ''}`;
+        const res = await fetch(url, { signal });
+        const data = await res.json();
+        const pages = data.query?.pages || {};
+        for (const id in pages) {
+          const p = pages[id];
+          if (!map.has(p.title)) map.set(p.title, new Set());
+          if (p.links) {
+            p.links.forEach(l => map.get(p.title).add(l.title));
+          }
         }
-      }
-      plcontinue = data.continue ? data.continue.plcontinue : '';
-    } while (plcontinue);
-    return links;
+        cont = data.continue ? data.continue.plcontinue : '';
+      } while (cont);
+    }
+    return map;
   }
 
-  // Получаем входящие ссылки на страницу (кто ссылается на неё)
-  async function getIncomingLinks(lang, title, signal) {
-    let links = [];
-    let blcontinue = '';
-    let pagesFetched = 0;
-    // Ограничиваем до 1500 ссылок для популярных статей, чтобы браузер не завис
+  async function getIncoming(lang, title, signal) {
+    const links = new Set();
+    let cont = '';
+    let count = 0;
     do {
-      const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=backlinks&bltitle=${encodeURIComponent(title)}&blnamespace=0&bllimit=max&format=json&origin=*${blcontinue ? '&blcontinue=' + encodeURIComponent(blcontinue) : ''}`;
+      const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=backlinks&bltitle=${encodeURIComponent(title)}&blnamespace=0&bllimit=max&format=json&origin=*${cont ? '&blcontinue=' + encodeURIComponent(cont) : ''}`;
       const res = await fetch(url, { signal });
       const data = await res.json();
-      if (data.query && data.query.backlinks) {
-        links.push(...data.query.backlinks.map(l => l.title));
+      if (data.query?.backlinks) {
+        data.query.backlinks.forEach(l => links.add(l.title));
       }
-      blcontinue = data.continue ? data.continue.blcontinue : '';
-      pagesFetched++;
-    } while (blcontinue && pagesFetched < 3);
-    return links;
+      cont = data.continue ? data.continue.blcontinue : '';
+      count++;
+    } while (cont && count < 3);
+    return Array.from(links);
   }
 
-  // Собираем финальный путь от старта до финиша
-  function buildPath(meetNode, forwardParents, backwardParents) {
+  function buildPath(meet, fwd, bwd) {
     const path = [];
-    let curr = meetNode;
-    while (curr !== null) {
-      path.unshift(curr);
-      curr = forwardParents.get(curr);
-    }
-    curr = backwardParents.get(meetNode);
-    while (curr !== null) {
-      path.push(curr);
-      curr = backwardParents.get(curr);
-    }
+    for (let c = meet; c !== null; c = fwd.get(c)) path.unshift(c);
+    for (let c = bwd.get(meet); c !== null; c = bwd.get(c)) path.push(c);
     return path;
   }
 
   function renderResult(lang, path) {
-    const clicks = path.length - 1;
-    let clickWord = 'переходов';
-    if (clicks % 10 === 1 && clicks % 100 !== 11) clickWord = 'переход';
-    else if ([2, 3, 4].includes(clicks % 10) && ![12, 13, 14].includes(clicks % 100)) clickWord = 'перехода';
-
-    let html = `<div class="summary">Найдено за ${clicks} ${clickWord}!</div>`;
-    path.forEach((title, index) => {
-      const href = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
-      html += `<a class="step-card" href="${href}" target="_blank" rel="noopener">${index + 1}. ${title}</a>`;
-      if (index < path.length - 1) {
-        html += `<div class="arrow">↓</div>`;
-      }
+    const n = path.length - 1;
+    const word = (n % 10 === 1 && n % 100 !== 11) ? 'переход' : ([2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? 'перехода' : 'переходов');
+    let html = `<div class="summary">Найдено за ${n} ${word}!</div>`;
+    path.forEach((t, i) => {
+      html += `<a class="step-card" href="https://${lang}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}" target="_blank" rel="noopener">${i + 1}. ${t}</a>`;
+      if (i < path.length - 1) html += `<div class="arrow">↓</div>`;
     });
     resultBox.innerHTML = html;
   }
 
   async function findPath() {
     resultBox.innerHTML = '';
-    const startParsed = parseWikiUrl(startInput.value);
-    const endParsed = parseWikiUrl(endInput.value);
+    const s = parseWikiUrl(startInput.value);
+    const e = parseWikiUrl(endInput.value);
+    if (!s || !e) return showStatus('Вставь корректные ссылки на статьи Википедии.', true);
+    if (s.lang !== e.lang) return showStatus('Ссылки должны быть на одном языке Википедии.', true);
 
-    if (!startParsed || !endParsed) {
-      showStatus('Ошибка: вставь корректные ссылки на статьи Википедии (например, https://wikipedia.org...)', true);
-      return;
-    }
-
-    if (startParsed.lang !== endParsed.lang) {
-      showStatus(`Ошибка: ссылки на разных языках (${startParsed.lang} и ${endParsed.lang}). Выбери статьи из одной Википедии.`, true);
-      return;
-    }
-
-    const lang = startParsed.lang;
     abortController = new AbortController();
-    const signal = abortController.signal;
-
+    const sig = abortController.signal;
     searchBtn.disabled = true;
     stopBtn.style.display = 'block';
 
     try {
-      showStatus('Проверяем существование статей...');
-      const startTitle = await resolveTitle(lang, startParsed.title, signal);
-      const endTitle = await resolveTitle(lang, endParsed.title, signal);
-
-      if (!startTitle || !endTitle) {
-        showStatus('Одна из статей не найдена в Википедии. Проверь ссылки.', true);
-        return;
-      }
-
+      showStatus('Проверяем статьи...');
+      const startTitle = await resolveTitle(s.lang, s.title, sig);
+      const endTitle = await resolveTitle(s.lang, e.title, sig);
+      if (!startTitle || !endTitle) return showStatus('Одна из статей не найдена.', true);
       if (startTitle === endTitle) {
-        showStatus('Поиск завершён!');
-        renderResult(lang, [startTitle]);
-        return;
+        showStatus('Готово!');
+        return renderResult(s.lang, [startTitle]);
       }
 
-      // Двусторонний поиск в ширину (BFS)
-      const forwardParents = new Map([[startTitle, null]]);
-      const backwardParents = new Map([[endTitle, null]]);
+      const fwd = new Map([[startTitle, null]]);
+      const bwd = new Map([[endTitle, null]]);
+      let fQ = new Array(startTitle);
+      let bQ = new Array(endTitle);
 
-      let forwardQueue = [startTitle];
-      let backwardQueue = [endTitle];
-      let depth = 0;
-      const maxDepth = 6;
+      for (let step = 1; step <= 6 && fQ.length && bQ.length; step++) {
+        if (fQ.length <= bQ.length) {
+          showStatus(`Шаг ${step}: проверяем исходящие ссылки (${fQ.length} стр.)...`);
+          const next = new Array();
+          const batchMap = await getOutgoingBatch(s.lang, fQ, sig);
+          for (const cur of fQ) {
+            const links = batchMap.get(cur) || new Set();
+            for (const link of links) {
+              if (!fwd.has(link)) {
+                fwd.set(link, cur);
+                next.push(link);
+                if (bwd.has(link)) {
+                  showStatus('Путь найден!');
+                  return renderResult(s.lang, buildPath(link, fwd, bwd));
+                }
+              }
+            }
+          }
+          fQ = next;
+        } else {
+          showStatus(`Шаг ${step}: проверяем обратные ссылки (${bQ.length} стр.)...`);
+          const next = new Array();
+          for (const cur of bQ) {
+            const links = await getIncoming(s.lang, cur, sig);
+            for (const link of links) {
+              if (!bwd.has(link)) {
+                bwd.set(link, cur);
+                next.push(link);
+                if (fwd.has(link)) {
+                  showStatus('Путь найден!');
+                  return renderResult(s.lang, buildPath(link, fwd, bwd));
+                }
+              }
+            }
+          }
+          bQ = next;
+        }
+      }
+      showStatus('Путь за 6 шагов не найден.', true);
+    } catch (err) {
+      showStatus(err.name === 'AbortError' ? 'Поиск остановлен.' : 'Ошибка сети или API Википедии.', true);
+    } finally {
+      searchBtn.disabled = false;
+      stopBtn.style.display = 'none';
+    }
+  }
 
-      while (forwardQueue.length > 0 && backwardQueue.length > 0 && depth < maxDepth) {
-        depth++;
-        // Всегда расширяем ту сторону, где сейчас меньше страниц — это сильно ускоряет поиск
-        if (forwardQueue.length <= backwardQueue.length) {
+  searchBtn.addEventListener('click', findPath);
+  stopBtn.addEventListener('click', () => abortController && abortController.abort());
+</script>
+</body>
+</html>
