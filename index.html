@@ -3,408 +3,556 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WikiPath — 7 рукопожатий в Википедии</title>
+  <title>Поиск пути Википедии (7 рукопожатий)</title>
   <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #64748b;
+      --secondary-hover: #475569;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --error: #ef4444;
+    }
+
     * {
       box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    body {
-      background: #f4f6f9;
-      color: #1f2937;
       margin: 0;
-      padding: 40px 20px;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem;
       display: flex;
       justify-content: center;
+      min-height: 100vh;
     }
+
     .container {
       width: 100%;
-      max-width: 640px;
-      background: #ffffff;
-      padding: 32px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      max-width: 600px;
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
     }
+
     h1 {
-      margin-top: 0;
-      font-size: 24px;
+      font-size: 1.5rem;
+      font-weight: 700;
       text-align: center;
+      margin-bottom: 0.5rem;
     }
-    p.subtitle {
+
+    .subtitle {
       text-align: center;
-      color: #6b7280;
-      font-size: 14px;
-      margin-bottom: 24px;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
     }
+
     .input-group {
-      margin-bottom: 16px;
+      margin-bottom: 1.25rem;
     }
+
     label {
       display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #374151;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--text);
     }
-    input {
+
+    input[type="text"] {
       width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      font-size: 15px;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
       outline: none;
-      transition: border-color 0.2s;
     }
-    input:focus {
-      border-color: #2563eb;
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
     }
-    .buttons {
+
+    .button-group {
       display: flex;
-      gap: 10px;
-      margin-top: 20px;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
     }
-    button {
+
+    .btn {
       flex: 1;
-      padding: 14px;
+      padding: 0.75rem 1rem;
       border: none;
-      border-radius: 10px;
-      font-size: 16px;
+      border-radius: 0.5rem;
+      font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background-color 0.2s, opacity 0.2s;
     }
-    #searchBtn {
-      background: #2563eb;
+
+    .btn.primary {
+      background-color: var(--primary);
       color: white;
     }
-    #searchBtn:hover {
-      background: #1d4ed8;
+
+    .btn.primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
     }
-    #searchBtn:disabled {
-      background: #93c5fd;
+
+    .btn.secondary {
+      background-color: var(--secondary);
+      color: white;
+    }
+
+    .btn.secondary:hover:not(:disabled) {
+      background-color: var(--secondary-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
       cursor: not-allowed;
     }
-    #stopBtn {
-      background: #ef4444;
-      color: white;
-      display: none;
-      flex: 0.4;
-    }
-    #stopBtn:hover {
-      background: #dc2626;
-    }
-    #status {
-      margin-top: 20px;
-      padding: 12px;
-      border-radius: 8px;
-      background: #eff6ff;
-      color: #1e40af;
-      font-size: 14px;
-      display: none;
+
+    .status {
       text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      min-height: 1.5rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
     }
-    #status.error {
-      background: #fef2f2;
-      color: #991b1b;
+
+    .spinner {
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
     }
-    #result {
-      margin-top: 24px;
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
-    .summary {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      text-align: center;
-      color: #059669;
+
+    .result {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
     }
-    .step-card {
-      display: block;
-      padding: 14px 16px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
+
+    .path-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
       text-decoration: none;
-      color: #111827;
-      font-weight: 500;
-      transition: transform 0.1s, border-color 0.2s;
+      color: var(--text);
+      transition: transform 0.2s, box-shadow 0.2s;
     }
-    .step-card:hover {
-      border-color: #2563eb;
-      transform: translateY(-1px);
+
+    .path-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+      border-color: var(--primary);
     }
+
+    .step-number {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+    }
+
+    .step-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-title {
+      font-weight: 600;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-url {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
     .arrow {
       text-align: center;
-      color: #9ca3af;
-      font-size: 18px;
-      margin: 6px 0;
+      color: var(--text-muted);
+      font-size: 1.25rem;
+      line-height: 1;
+      margin: -0.25rem 0;
+    }
+
+    .handshake-count {
+      text-align: center;
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: rgb(16 185 129 / 0.1);
+      color: var(--success);
+      border-radius: 0.5rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .error-msg {
+      color: var(--error);
+      text-align: center;
+      padding: 1rem;
+      background: rgb(239 68 68 / 0.1);
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
     }
   </style>
 </head>
 <body>
-
-<div class="container">
-  <h1>🔗 7 рукопожатий в Википедии</h1>
-  <p class="subtitle">Вставь две ссылки на статьи из одной Википедии и нажми «Найти»</p>
-
-  <div class="input-group">
-    <label for="startUrl">Откуда (Ссылка 1)</label>
-    <input type="url" id="startUrl" placeholder="https://wikipedia.org" required>
+  <div class="container">
+    <h1>7 рукопожатий в Википедии</h1>
+    <p class="subtitle">Найдите кратчайший путь между двумя статьями</p>
+    
+    <div class="input-group">
+      <label for="startUrl">Откуда</label>
+      <input type="text" id="startUrl" placeholder="https://ru.wikipedia.org/wiki/Москва">
+    </div>
+    
+    <div class="input-group">
+      <label for="endUrl">Куда</label>
+      <input type="text" id="endUrl" placeholder="https://ru.wikipedia.org/wiki/Париж">
+    </div>
+    
+    <div class="button-group">
+      <button id="findBtn" class="btn primary">Найти</button>
+      <button id="stopBtn" class="btn secondary" disabled>Стоп</button>
+    </div>
+    
+    <div id="status" class="status"></div>
+    <div id="result" class="result"></div>
   </div>
 
-  <div class="input-group">
-    <label for="endUrl">Куда (Ссылка 2)</label>
-    <input type="url" id="endUrl" placeholder="https://wikipedia.org" required>
-  </div>
+  <script>
+    let isStopped = false;
 
-  <div class="buttons">
-    <button id="searchBtn">Найти</button>
-    <button id="stopBtn" type="button">Стоп</button>
-  </div>
+    const startUrlInput = document.getElementById('startUrl');
+    const endUrlInput = document.getElementById('endUrl');
+    const findBtn = document.getElementById('findBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const statusDiv = document.getElementById('status');
+    const resultDiv = document.getElementById('result');
 
-  <div id="status"></div>
-  <div id="result"></div>
-</div>
-
-<script>
-  const startInput = document.getElementById('startUrl');
-  const endInput = document.getElementById('endUrl');
-  const searchBtn = document.getElementById('searchBtn');
-  const stopBtn = document.getElementById('stopBtn');
-  const statusBox = document.getElementById('status');
-  const resultBox = document.getElementById('result');
-
-  let abortController = null;
-
-  function parseWikiUrl(rawUrl) {
-    try {
-      const url = new URL(rawUrl.trim());
-      const hostParts = url.hostname.split('.');
-      if (!url.hostname.includes('wikipedia.org') || hostParts.length < 3) {
-        return null;
-      }
-      const lang = hostParts[0];
-      const pathMatch = url.pathname.match(/\/wiki\/(.+)/);
-      if (!pathMatch) return null;
-
-      const title = decodeURIComponent(pathMatch[1]).replace(/_/g, ' ');
-      return { lang, title };
-    } catch {
-      return null;
+    function updateStatus(text, isLoading = false) {
+      statusDiv.innerHTML = isLoading ? `<div class="spinner"></div> <span>${text}</span>` : `<span>${text}</span>`;
     }
-  }
 
-  function showStatus(text, isError = false) {
-    statusBox.style.display = 'block';
-    statusBox.className = isError ? 'error' : '';
-    statusBox.textContent = text;
-  }
+    function parseWikiUrl(urlString) {
+      try {
+        let urlStr = urlString.trim();
+        if (!urlStr.includes('wikipedia.org')) {
+          throw new Error("Ссылка должна содержать 'wikipedia.org'");
+        }
+        if (!urlStr.startsWith('http://') && !urlStr.startsWith('https://')) {
+          urlStr = 'https://' + urlStr;
+        }
+        let url = new URL(urlStr);
+        let hostname = url.hostname;
+        
+        let langMatch = hostname.match(/^([a-z]{2,3})\.(?:m\.)?wikipedia\.org$/i);
+        if (!langMatch) {
+          throw new Error("Не удалось определить языковой раздел из ссылки.");
+        }
+        let lang = langMatch[1].toLowerCase();
+        
+        let pathname = url.pathname;
+        if (pathname.startsWith('/wiki/')) {
+          let title = decodeURIComponent(pathname.replace('/wiki/', '').replace(/\/$/, '')).replace(/_/g, ' ');
+          return { lang, title, url: urlStr };
+        } else if (url.searchParams.has('title')) {
+          let title = decodeURIComponent(url.searchParams.get('title')).replace(/_/g, ' ').replace(/\/$/, '');
+          return { lang, title, url: urlStr };
+        }
+        
+        throw new Error("Ссылка должна вести на статью (/wiki/...)");
+      } catch (e) {
+        throw new Error("Неверный формат ссылки. Используйте полную ссылку на статью, например: https://ru.wikipedia.org/wiki/Москва");
+      }
+    }
 
-  async function resolveTitle(lang, title, signal) {
-    const endpoint = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&redirects=1&format=json&origin=*`;
-    const res = await fetch(endpoint, { signal });
-    if (!res.ok) throw new Error('Ошибка API');
-    const data = await res.json();
-    const pages = data.query.pages;
-    const pageId = Object.keys(pages)[0];
-    if (pageId === '-1') return null;
-    return pages[pageId].title;
-  }
-
-  async function getOutgoingLinks(lang, title, signal) {
-    let links = [];
-    let plcontinue = '';
-    let pagesFetched = 0;
-
-    do {
-      const url = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=links&plnamespace=0&pllimit=max&format=json&origin=*${plcontinue ? '&plcontinue=' + encodeURIComponent(plcontinue) : ''}`;
-      const res = await fetch(url, { signal });
-      if (!res.ok) break;
-      const data = await res.json();
-      const pages = data.query?.pages;
-      if (pages) {
-        for (const id in pages) {
-          if (pages[id].links) {
-            links.push(...pages[id].links.map(l => l.title));
+    async function fetchLinks(title, lang, isForward, currentVisited) {
+      let neighbors = [];
+      let requestsCount = 0;
+      let continueParam = null;
+      
+      do {
+        requestsCount++;
+        if (requestsCount > 3) break; 
+        
+        let url = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*`;
+        if (isForward) {
+          url += `&prop=links&titles=${encodeURIComponent(title)}&plnamespace=0&pllimit=500`;
+          if (continueParam) url += `&plcontinue=${encodeURIComponent(continueParam)}`;
+        } else {
+          url += `&list=backlinks&bltitle=${encodeURIComponent(title)}&blnamespace=0&bllimit=500`;
+          if (continueParam) url += `&blcontinue=${encodeURIComponent(continueParam)}`;
+        }
+        
+        let response = await fetch(url);
+        if (!response.ok) {
+          console.error("API Error:", await response.text());
+          break;
+        }
+        let data = await response.json();
+        
+        if (isForward) {
+          let pages = data.query.pages;
+          for (let pageId in pages) {
+            if (pageId === "-1") continue;
+            if (pages[pageId].links) {
+              for (let link of pages[pageId].links) {
+                neighbors.push({ title: link.title, parentTitle: title });
+              }
+            }
+          }
+          if (data.continue && data.continue.plcontinue) {
+            continueParam = data.continue.plcontinue;
+          } else {
+            continueParam = null;
+          }
+        } else {
+          if (data.query.backlinks) {
+            for (let bl of data.query.backlinks) {
+              neighbors.push({ title: bl.title, parentTitle: title });
+            }
+          }
+          if (data.continue && data.continue.blcontinue) {
+            continueParam = data.continue.blcontinue;
+          } else {
+            continueParam = null;
           }
         }
-      }
-      plcontinue = data.continue ? data.continue.plcontinue : '';
-      pagesFetched++;
-    } while (plcontinue && pagesFetched < 2);
-
-    return links;
-  }
-
-  async function getIncomingLinks(lang, title, signal) {
-    let links = [];
-    let blcontinue = '';
-    let pagesFetched = 0;
-
-    do {
-      const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=backlinks&bltitle=${encodeURIComponent(title)}&blnamespace=0&bllimit=max&format=json&origin=*${blcontinue ? '&blcontinue=' + encodeURIComponent(blcontinue) : ''}`;
-      const res = await fetch(url, { signal });
-      if (!res.ok) break;
-      const data = await res.json();
-      if (data.query?.backlinks) {
-        links.push(...data.query.backlinks.map(l => l.title));
-      }
-      blcontinue = data.continue ? data.continue.blcontinue : '';
-      pagesFetched++;
-    } while (blcontinue && pagesFetched < 3);
-
-    return links;
-  }
-
-  function buildPath(meetNode, forwardParents, backwardParents) {
-    const path = [];
-    let curr = meetNode;
-    while (curr !== null) {
-      path.unshift(curr);
-      curr = forwardParents.get(curr);
+        
+        await new Promise(r => setTimeout(r, 100));
+        
+      } while (continueParam);
+      
+      return neighbors;
     }
-    curr = backwardParents.get(meetNode);
-    while (curr !== null) {
-      path.push(curr);
-      curr = backwardParents.get(curr);
-    }
-    return path;
-  }
 
-  function renderResult(lang, path) {
-    const clicks = path.length - 1;
-    let clickWord = 'рукопожатий';
-    if (clicks % 10 === 1 && clicks % 100 !== 11) clickWord = 'рукопожатие';
-    else if ([2, 3, 4].includes(clicks % 10) && ![12, 13, 14].includes(clicks % 100)) clickWord = 'рукопожатия';
-
-    let html = `<div class="summary">Найдено за ${clicks} ${clickWord}!</div>`;
-
-    path.forEach((title, index) => {
-      const href = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
-      html += `<a class="step-card" href="${href}" target="_blank" rel="noopener">${index + 1}. ${title}</a>`;
-      if (index < path.length - 1) {
-        html += `<div class="arrow">↓</div>`;
+    function reconstructPath(meetingTitle, forwardVisited, backwardVisited, lang) {
+      let forwardPath = [];
+      let curr = meetingTitle;
+      while (curr) {
+        let node = forwardVisited.get(curr);
+        forwardPath.unshift(node);
+        curr = node.parentTitle;
       }
+      
+      let bPath = [];
+      let bCurr = meetingTitle;
+      while (bCurr) {
+        let bNode = backwardVisited.get(bCurr);
+        bPath.push(bNode);
+        bCurr = bNode.parentTitle;
+      }
+      
+      let finalPath = [...forwardPath, ...bPath.slice(1)];
+      return finalPath;
+    }
+
+    async function findPath() {
+      isStopped = false;
+      findBtn.disabled = true;
+      stopBtn.disabled = false;
+      resultDiv.innerHTML = '';
+      
+      try {
+        let startInfo = parseWikiUrl(startUrlInput.value);
+        let endInfo = parseWikiUrl(endUrlInput.value);
+        
+        if (startInfo.lang !== endInfo.lang) {
+          throw new Error("Статьи должны быть из одного языкового раздела Википедии.");
+        }
+        
+        if (startInfo.title === endInfo.title) {
+          updateStatus("Статьи идентичны. Путь найден!");
+          renderPath([{ title: startInfo.title, url: startInfo.url, parentTitle: null }]);
+          return;
+        }
+        
+        const lang = startInfo.lang;
+        
+        let forwardQueue = [startInfo.title];
+        let backwardQueue = [endInfo.title];
+        
+        let forwardVisited = new Map();
+        let backwardVisited = new Map();
+        
+        forwardVisited.set(startInfo.title, { title: startInfo.title, url: startInfo.url, parentTitle: null });
+        backwardVisited.set(endInfo.title, { title: endInfo.title, url: endInfo.url, parentTitle: null });
+        
+        let depth = 0;
+        const MAX_DEPTH = 7;
+        
+        while ((forwardQueue.length > 0 || backwardQueue.length > 0) && depth <= MAX_DEPTH) {
+          if (isStopped) throw new Error("Поиск остановлен пользователем.");
+          
+          updateStatus(`Проверка шага ${depth + 1}... (В очереди: вперед ${forwardQueue.length}, назад ${backwardQueue.length})`, true);
+          
+          let isForward;
+          if (forwardQueue.length === 0) {
+            isForward = false;
+          } else if (backwardQueue.length === 0) {
+            isForward = true;
+          } else {
+            isForward = forwardQueue.length <= backwardQueue.length;
+          }
+          
+          let currentQueue = isForward ? forwardQueue : backwardQueue;
+          let currentVisited = isForward ? forwardVisited : backwardVisited;
+          let otherVisited = isForward ? backwardVisited : forwardVisited;
+          
+          let nextQueue = [];
+          let batchSize = 6; 
+          
+          for (let i = 0; i < currentQueue.length; i += batchSize) {
+            if (isStopped) throw new Error("Поиск остановлен пользователем.");
+            
+            let batch = currentQueue.slice(i, i + batchSize);
+            let promises = batch.map(title => fetchLinks(title, lang, isForward, currentVisited));
+            
+            let results = await Promise.all(promises);
+            
+            for (let neighbors of results) {
+              for (let neighbor of neighbors) {
+                if (!currentVisited.has(neighbor.title)) {
+                  currentVisited.set(neighbor.title, { 
+                    title: neighbor.title, 
+                    url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(neighbor.title)}`,
+                    parentTitle: neighbor.parentTitle 
+                  });
+                  
+                  if (otherVisited.has(neighbor.title)) {
+                    updateStatus("Путь найден! Формирование результата...", true);
+                    let path = reconstructPath(neighbor.title, forwardVisited, backwardVisited, lang);
+                    renderPath(path);
+                    return;
+                  }
+                  nextQueue.push(neighbor.title);
+                }
+              }
+            }
+          }
+          
+          if (isForward) {
+            forwardQueue = nextQueue;
+          } else {
+            backwardQueue = nextQueue;
+          }
+          depth++;
+        }
+        
+        throw new Error("Путь не найден в пределах 7 рукопожатий или статьи слишком далеко друг от друга.");
+        
+      } catch (e) {
+        if (e.message === "Поиск остановлен пользователем.") {
+          updateStatus("Поиск остановлен.");
+        } else {
+          updateStatus(e.message);
+          resultDiv.innerHTML = `<div class="error-msg">${e.message}</div>`;
+        }
+      } finally {
+        findBtn.disabled = false;
+        stopBtn.disabled = true;
+      }
+    }
+
+    function renderPath(path) {
+      resultDiv.innerHTML = '';
+      
+      let handshakes = path.length - 1;
+      
+      path.forEach((node, index) => {
+        let card = document.createElement('a');
+        card.className = 'path-card';
+        card.href = node.url;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+        
+        let stepNum = document.createElement('div');
+        stepNum.className = 'step-number';
+        stepNum.textContent = index + 1;
+        
+        let stepInfo = document.createElement('div');
+        stepInfo.className = 'step-info';
+        
+        let stepTitle = document.createElement('div');
+        stepTitle.className = 'step-title';
+        stepTitle.textContent = node.title;
+        
+        let stepUrl = document.createElement('div');
+        stepUrl.className = 'step-url';
+        stepUrl.textContent = node.url;
+        
+        stepInfo.appendChild(stepTitle);
+        stepInfo.appendChild(stepUrl);
+        
+        card.appendChild(stepNum);
+        card.appendChild(stepInfo);
+        
+        resultDiv.appendChild(card);
+        
+        if (index < path.length - 1) {
+          let arrow = document.createElement('div');
+          arrow.className = 'arrow';
+          arrow.textContent = '↓';
+          resultDiv.appendChild(arrow);
+        }
+      });
+      
+      let countDiv = document.createElement('div');
+      countDiv.className = 'handshake-count';
+      countDiv.textContent = `Количество переходов (рукопожатий): ${handshakes}`;
+      resultDiv.appendChild(countDiv);
+      
+      updateStatus(`Успешно! Путь найден за ${handshakes} шагов.`);
+    }
+
+    findBtn.addEventListener('click', findPath);
+    stopBtn.addEventListener('click', () => {
+      isStopped = true;
+      stopBtn.disabled = true;
     });
-    resultBox.innerHTML = html;
-  }
-
-  async function findPath() {
-    resultBox.innerHTML = '';
-
-    const startParsed = parseWikiUrl(startInput.value);
-    const endParsed = parseWikiUrl(endInput.value);
-
-    if (!startParsed || !endParsed) {
-      showStatus('Ошибка: вставь корректные ссылки на статьи Википедии.', true);
-      return;
-    }
-
-    if (startParsed.lang !== endParsed.lang) {
-      showStatus('Ошибка: обе ссылки должны вести на Википедию на одном языке.', true);
-      return;
-    }
-
-    const lang = startParsed.lang;
-    abortController = new AbortController();
-    const signal = abortController.signal;
-
-    searchBtn.disabled = true;
-    stopBtn.style.display = 'inline-block';
-    showStatus('Проверяем статьи...');
-
-    try {
-      const [startTitle, endTitle] = await Promise.all([
-        resolveTitle(lang, startParsed.title, signal),
-        resolveTitle(lang, endParsed.title, signal)
-      ]);
-
-      if (!startTitle || !endTitle) {
-        showStatus('Одна или обе статьи не найдены в Википедии.', true);
-        return;
-      }
-
-      if (startTitle === endTitle) {
-        showStatus('Это одна и та же статья!');
-        renderResult(lang, [startTitle]);
-        return;
-      }
-
-      let forwardQueue = [startTitle];
-      let backwardQueue = [endTitle];
-
-      const forwardParents = new Map([[startTitle, null]]);
-      const backwardParents = new Map([[endTitle, null]]);
-
-      let depth = 0;
-      const BATCH_SIZE = 8;
-
-      while (forwardQueue.length > 0 && backwardQueue.length > 0 && depth < 7) {
-        depth++;
-
-        if (forwardQueue.length <= backwardQueue.length) {
-          const nextQueue = [];
-          for (let i = 0; i < forwardQueue.length; i += BATCH_SIZE) {
-            const batch = forwardQueue.slice(i, i + BATCH_SIZE);
-            showStatus(`Шаг ${depth}: проверено ${i} из ${forwardQueue.length} статей...`);
-
-            const results = await Promise.all(
-batch.map(title => getOutgoingLinks(lang, title, signal).then(links => ({ title, links })))
-);
-for (const { title, links } of results) {
-for (const next of links) {
-if (!forwardParents.has(next)) {
-forwardParents.set(next, title);
-if (backwardParents.has(next)) {
-showStatus('Путь успешно найден!');
-renderResult(lang, buildPath(next, forwardParents, backwardParents));
-return;
-}
-nextQueue.push(next);
-}
-}
-}
-}
-forwardQueue = nextQueue;
-} else {
-const nextQueue = [];
-for (let i = 0; i < backwardQueue.length; i += BATCH_SIZE) {
-const batch = backwardQueue.slice(i, i + BATCH_SIZE);
-showStatus(Шаг ${depth}: проверено ${i} из ${backwardQueue.length} статей...);
-const results = await Promise.all(
-batch.map(title => getIncomingLinks(lang, title, signal).then(links => ({ title, links })))
-);
-for (const { title, links } of results) {
-for (const prev of links) {
-if (!backwardParents.has(prev)) {
-backwardParents.set(prev, title);
-if (forwardParents.has(prev)) {
-showStatus('Путь успешно найден!');
-renderResult(lang, buildPath(prev, forwardParents, backwardParents));
-return;
-}
-nextQueue.push(prev);
-}
-}
-}
-}
-backwardQueue = nextQueue;
-}
-}
-showStatus('Путь за 7 рукопожатий не найден. Попробуй другие статьи.', true);
-} catch (err) {
-if (err.name === 'AbortError') {
-showStatus('Поиск остановлен.', true);
-} else {
-showStatus('Ошибка при обращении к Википедии. Проверь интернет-соединение.', true);
-console.error(err);
-}
-} finally {
-searchBtn.disabled = false;
-stopBtn.style.display = 'none';
-abortController = null;
-}
-}
-searchBtn.addEventListener('click', findPath);
-stopBtn.addEventListener('click', () => {
-if (abortController) abortController.abort();
-});
+  </script>
+</body>
+</html>
